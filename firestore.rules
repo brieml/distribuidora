@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Usuarios: solo pueden leer/escribir su propio documento
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.uid;
+      allow create: if request.auth != null;
+    }
+    
+    // Productos: lectura pública, escritura solo admin
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if false; // Configura esto según tu lógica de admin
+    }
+    
+    // Pedidos: usuarios pueden crear y leer los suyos
+    match /orders/{orderId} {
+      allow read, write: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null;
+    }
+  }
+}
